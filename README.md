@@ -1,8 +1,10 @@
-<!-- <img src="https://github.com/SDWSN-controller/SDWSN-controller.github.io/blob/develop/images/logo/Contiki_logo_2RGB.png" alt="Logo" width="256"> -->
-
 # PyNetSim: Wireless Sensor Network Simulator
 
-**Warning:** This documentation is currently under construction. Some information may be incomplete or subject to change.
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.1109%2FJIOT.2025.3552126-blue)](https://doi.org/10.1109/JIOT.2025.3552126)
+[![Models on Zenodo](https://img.shields.io/badge/models-Zenodo%2013253417-blue)](https://zenodo.org/records/13253417)
+
+Reference implementation for the paper *LEACH-RLC: Enhancing IoT Data Transmission With Optimized Clustering and Reinforcement Learning* (IEEE Internet of Things Journal, 2025). The scripts in [`tutorials/experiments`](tutorials/experiments) reproduce the results in the paper.
 
 PyNetSim stands out as a network simulator specifically crafted for the evaluation of LEACH-based protocols, including traditional LEACH and its variants like LEACH-C. Developed in Python, this tool provides a versatile and accessible platform for researchers and students to test, analyze, and refine their clustering algorithms in the context of wireless sensor networks.
 
@@ -15,10 +17,18 @@ Whether you are a researcher aiming to optimize LEACH-based protocols or an educ
 
 ## Installation
 
-To install PyNetSim, you can use the following pip command:
+PyNetSim needs Python 3.10 or newer. It is not published on PyPI; install it from this repository:
 
 ```bash
-pip install pynetsim
+pip install git+https://github.com/fdojurado/PyNetSim
+```
+
+or, to run the experiments and tutorials, clone it and install it in editable mode:
+
+```bash
+git clone https://github.com/fdojurado/PyNetSim
+cd PyNetSim
+pip install -e .
 ```
 
 ## Usage
@@ -33,7 +43,7 @@ Create a configuration file in YAML format with the following structure:
 name: example network
 seed: 1234
 # Set the save path for the results
-save_path: /Users/fernando/PyNetSim/tutorials/results/leach/
+save_path: ./results/leach/
 network:
   plot: False
   num_sensor: 100
@@ -67,14 +77,14 @@ A new folder will be created with the results of the simulation.
 
 To plot the results, you can use the following code:
 
-```python
-py plot_results.py -i /path/to/results/ -o /path/to/output/
+```bash
+python plot_results.py -i /path/to/results/ -o /path/to/output/
 ```
 
 <!-- Section that explain how to run the experiments in the paper -->
 ## Experiments in the Paper
 
-To reproduce the experiments in the paper, you can use refer to the folder [experiments](tutorials/experiments). The folder contains the configuration files used in the experiments, as well as the scripts to run the simulations.
+To reproduce the experiments in the paper, refer to the folder [experiments](tutorials/experiments). The folder contains the configuration files used in the experiments, as well as the scripts to run the simulations.
 
 ### Running LEACH
 
@@ -82,7 +92,7 @@ For example, to run five simulations of LEACH using the paper topology, you can 
 
 ```bash
 
-py mult_sim_seed.py -c ./experiments/leach.yml -n leach -r 5
+python mult_sim_seed.py -c ./experiments/leach.yml -n leach -r 5
 
 ```
 
@@ -91,7 +101,7 @@ py mult_sim_seed.py -c ./experiments/leach.yml -n leach -r 5
 To run five simulations of LEACH-C using the paper topology, you can use the following command:
 
 ```bash
-py mult_sim_seed.py -c ./experiments/leach-c.yml -n leach-c -r 5
+python mult_sim_seed.py -c ./experiments/leach-c.yml -n leach-c -r 5
 ```
 
 ### Running LEACH-RLC
@@ -115,7 +125,7 @@ cluster_assignment_data: /path/to/cluster_assignment/data/data.csv
 To run five simulations of LEACH-RLC using the paper topology, you can run the below command within the tutorials folder:
 
 ```bash
-py rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/rl-agent/rl_model.zip -l dqn_leach_add_log/ -r 5
+python rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/rl-agent/rl_model.zip -l dqn_leach_add_log/ -r 5
 ```
 
 ### Running EE-LEACH
@@ -123,7 +133,7 @@ py rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/r
 To run five simulations of EE-LEACH using the paper topology, you can use the following command:
 
 ```bash
-py mult_sim_seed.py -c ./experiments/ee-leach.yml -n ee-leach -r 5
+python mult_sim_seed.py -c ./experiments/ee-leach.yml -n ee-leach -r 5
 ```
 
 ### Running LEACH-D
@@ -131,7 +141,7 @@ py mult_sim_seed.py -c ./experiments/ee-leach.yml -n ee-leach -r 5
 To run five simulations of LEACH-D using the paper topology, you can use the following command:
 
 ```bash
-py mult_sim_seed.py -c ./experiments/leach-d.yml -n leach-d -r 5
+python mult_sim_seed.py -c ./experiments/leach-d.yml -n leach-d -r 5
 ```
 
 ### Running LEACH-CM
@@ -139,7 +149,7 @@ py mult_sim_seed.py -c ./experiments/leach-d.yml -n leach-d -r 5
 To run five simulations of LEACH-CM using the paper topology, you can use the following command:
 
 ```bash
-py mult_sim_seed.py -c ./experiments/leach-cm.yml -n leach-cm -r 5
+python mult_sim_seed.py -c ./experiments/leach-cm.yml -n leach-cm -r 5
 ```
 
 
@@ -148,28 +158,27 @@ py mult_sim_seed.py -c ./experiments/leach-cm.yml -n leach-cm -r 5
 We now have the results of the simulations in individual folders. To plot the results, you can use the following command:
 
 ```bash
-py plot_results.py -i /path/to/results/leach /path/to/results/leach-c -o /path/to/output/
+python plot_results.py -i /path/to/results/leach /path/to/results/leach-c -o /path/to/output/
 ```
 
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for details.
 
 ## Citation
 
 If you use PyNetSim in your research, please cite the following paper:
 
-```
-@ARTICLE{jurado2025leach,
-  author={Fernando Jurado-Lasso, F. and Jurado, J. F. and Fafoutis, Xenofon},
-  journal={IEEE Internet of Things Journal}, 
-  title={LEACH-RLC: Enhancing IoT Data Transmission With Optimized Clustering and Reinforcement Learning}, 
-  year={2025},
-  volume={12},
-  number={13},
-  pages={23462-23478},
-  keywords={Protocols;Energy consumption;Energy efficiency;Wireless sensor networks;Internet of Things;Timing;Routing protocols;Reinforcement learning;Routing;Data communication;Clustering protocols;control overhead;Internet of Things (IoT);low-energy adaptive clustering hierarchy (LEACH);reinforcement learning (RL)},
-  doi={10.1109/JIOT.2025.3552126}}
-
+```bibtex
+@article{jurado2025leachrlc,
+  author  = {Jurado-Lasso, F. Fernando and Jurado, Jesus Fabian and Fafoutis, Xenofon},
+  title   = {{LEACH-RLC}: Enhancing {IoT} Data Transmission With Optimized Clustering and Reinforcement Learning},
+  journal = {IEEE Internet of Things Journal},
+  year    = {2025},
+  volume  = {12},
+  number  = {13},
+  pages   = {23462--23478},
+  doi     = {10.1109/JIOT.2025.3552126}
+}
 ```
