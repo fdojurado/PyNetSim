@@ -19,7 +19,7 @@ Train the corrected LEACH-RLC agent.
 
 Some trainings end in a poor agent, so this script trains one agent per seed and
 keeps the one with the latest first dead node in the validation networks. The
-final numbers come from test networks that were not used for anything else.
+final numbers come from test networks that are not used to train or to choose it.
 """
 
 import argparse
