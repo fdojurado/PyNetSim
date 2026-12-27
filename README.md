@@ -113,7 +113,6 @@ What changes with respect to the paper:
 - **Reward.** In the paper, a round with new clusters gets 0.1 more than a round that keeps them (Eq. 8). In our tests, the agents trained with that reward generated new clusters in almost every round. The new reward has no bonus. It charges the energy that the network spends in the round, control packets included, and a penalty that grows when the node with the lowest battery falls behind the average.
 - **State.** Nine values that summarise the network. The state of the paper has, among others, the energy and the cluster of every node (Section V). The new values do not depend on the node IDs, so the agent can be used in networks that it has not seen.
 - **Discount factor.** 0.95 instead of 0.90.
-- **Evaluation.** The agent always takes the action with the highest value (`deterministic=True`).
 
 To evaluate it with the MILP, run this in the tutorials folder:
 
