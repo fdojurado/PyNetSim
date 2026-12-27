@@ -128,6 +128,48 @@ To run five simulations of LEACH-RLC using the paper topology, you can run the b
 python rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/rl-agent/rl_model.zip -l dqn_leach_add_log/ -r 5
 ```
 
+### Running the corrected LEACH-RLC agent
+
+This repository also has a corrected version of the LEACH-RLC agent. It is not the agent of the paper, and its results are different from the ones in the paper. The scripts above keep the original setup.
+
+What changes:
+
+- **Reward.** In the paper, a round with new clusters gets 0.1 more than a round that keeps them (Eq. 8), so the agent learns to generate new clusters in almost every round. The corrected reward has no bonus. It charges the energy that the network spends in the round, control packets included, and a penalty that grows when the node with the lowest battery falls behind the average.
+- **State.** Nine values that summarise the network, instead of one value per node. They do not depend on the node IDs, so the agent can be used in networks that it has not seen.
+- **Discount factor.** 0.95 instead of 0.90.
+- **Evaluation.** The agent always takes its best action. The original script calls `model.predict(obs)`, which in DQN keeps the random exploration that the model was saved with.
+
+The trained agent is in [`tutorials/rl/trained_model`](tutorials/rl/trained_model). To evaluate it with the MILP, run this in the tutorials folder:
+
+```bash
+python rl/evaluate_rlc.py
+```
+
+This needs the [GLPK](https://www.gnu.org/software/glpk/) solver. If you do not have it, you can use HiGHS:
+
+```bash
+pip install highspy
+python rl/evaluate_rlc.py -s appsi_highs
+```
+
+To train it again, and to score it in ten random networks that are not used in the training:
+
+```bash
+python rl/train_rlc.py
+```
+
+The training uses a fast simulator with the same energy model, where a swap search replaces the MILP. These are the averages in the ten test networks:
+
+| New clusters | First dead node (round) | Half of the nodes dead (round) | Control packets (Mbit) |
+|---|---|---|---|
+| Corrected agent | 993 | 1010 | 13.0 |
+| Every round | 931 | 947 | 37.2 |
+| Every 2 rounds | 959 | 995 | 19.5 |
+
+In the network of `leach-rlc.yml`, evaluated in PyNetSim with the MILP (HiGHS), the first node dies in round 1016, and half of the nodes are dead in round 1035.
+
+Not every training ends in a good agent, so the script trains five and keeps the best one in ten validation networks. All of this is for networks of 100 nodes, base station included, with the parameters of the paper. We do not claim that this agent is optimal.
+
 ### Running EE-LEACH
 
 To run five simulations of EE-LEACH using the paper topology, you can use the following command:
