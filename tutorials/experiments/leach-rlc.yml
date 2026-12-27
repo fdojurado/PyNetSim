@@ -1,5 +1,5 @@
 name: example network
-save_path: /Users/fernando/PyNetSim/tutorials/experiments/results/leach-rlc/
+save_path: ./results/leach-rlc/
 surrogate:
   # Path to the cluster head model
   cluster_head_model: ~/Downloads/models/cluster_heads/ch_model.pt

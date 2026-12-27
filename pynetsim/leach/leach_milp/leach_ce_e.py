@@ -33,6 +33,7 @@ class LEACH_CE_E:
         else:
             self.name = "LEACH-CE-E"
         self.net_model = net_model
+        self.solver = kwargs.get('solver', 'glpk')
         self.config = network.config
         self.network = network
         if 'alpha' in kwargs:
@@ -139,26 +140,29 @@ class LEACH_CE_E:
         model = self.create_model(cluster_heads, alive_nodes)
 
         # Solve the problem
-        solver = pyo.SolverFactory('glpk')
-        results = solver.solve(model)
+        solver = pyo.SolverFactory(self.solver)
+        # With fewer candidates than cluster heads there is no solution
+        feasible = len(cluster_heads) >= self.max_chs
+        results = solver.solve(model) if feasible else None
 
         chs = []
         # cluster heads assignment
         node_cluster_head = {}
-        if results.solver.status == pyo.SolverStatus.ok and results.solver.termination_condition == pyo.TerminationCondition.optimal:
+        if feasible and results.solver.status == pyo.SolverStatus.ok and results.solver.termination_condition == pyo.TerminationCondition.optimal:
             # Access the optimal objective value
             # optimal_objective_value = pyo.value(model.OBJ)
             # print(f"Optimal Objective Value: {optimal_objective_value}")
             # print(f"x: {model.x.pprint()}")
             # print the optimal solution
             for node in model.cluster_heads:
-                if pyo.value(model.x[node]) == 1:
+                # Some solvers return 0.9999999 instead of 1
+                if pyo.value(model.x[node]) > 0.5:
                     chs.append(node)
                     # print(f"Node {node} is a cluster head.")
             # print nodes assigned to each cluster head
             for node in model.nodes:
                 for cluster_head in model.cluster_heads:
-                    if pyo.value(model.y[node, cluster_head]) == 1:
+                    if pyo.value(model.y[node, cluster_head]) > 0.5:
                         node_cluster_head[node] = cluster_head
                         pass
 
