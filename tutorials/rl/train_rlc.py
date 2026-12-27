@@ -42,7 +42,7 @@ def networks(ids):
 
 
 def agent_policy(model):
-    # deterministic=True: without it, DQN keeps taking random actions
+    # deterministic=True: always the action with the highest value
     return lambda network: model.predict(network.observe(), deterministic=True)[0]
 
 

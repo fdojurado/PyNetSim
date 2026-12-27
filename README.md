@@ -137,7 +137,7 @@ What changes:
 - **Reward.** In the paper, a round with new clusters gets 0.1 more than a round that keeps them (Eq. 8), so the agent learns to generate new clusters in almost every round. The corrected reward has no bonus. It charges the energy that the network spends in the round, control packets included, and a penalty that grows when the node with the lowest battery falls behind the average.
 - **State.** Nine values that summarise the network, instead of one value per node. They do not depend on the node IDs, so the agent can be used in networks that it has not seen.
 - **Discount factor.** 0.95 instead of 0.90.
-- **Evaluation.** The agent always takes its best action. The original script calls `model.predict(obs)`, which in DQN keeps the random exploration that the model was saved with.
+- **Evaluation.** The agent always takes the action with the highest value (`deterministic=True`).
 
 The trained agent is in [`tutorials/rl/trained_model`](tutorials/rl/trained_model). To evaluate it with the MILP, run this in the tutorials folder:
 
