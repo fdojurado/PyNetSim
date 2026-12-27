@@ -108,6 +108,8 @@ python mult_sim_seed.py -c ./experiments/leach-c.yml -n leach-c -r 5
 
 Before running LEACH-RLC, you need to download the trained model from the following link: [Models](https://zenodo.org/records/13253417/files/models.zip?download=1&preview=1).
 
+This is the agent released with the paper. The [corrected agent](#running-the-corrected-leach-rlc-agent) is in [`tutorials/rl/trained_model`](tutorials/rl/trained_model), and you do not need to download it.
+
 Now, you need to extract the models.zip file and replace in the [LEACH-RLC yaml](tutorials/experiments/leach-rlc.yml) file the following fields:
 
 ```yaml
