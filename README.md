@@ -106,42 +106,16 @@ python mult_sim_seed.py -c ./experiments/leach-c.yml -n leach-c -r 5
 
 ### Running LEACH-RLC
 
-Before running LEACH-RLC, you need to download the trained model from the following link: [Models](https://zenodo.org/records/13253417/files/models.zip?download=1&preview=1).
+The default agent is included in this repository, in [`tutorials/rl/trained_model`](tutorials/rl/trained_model), and you do not need to download anything. It is an updated version of the agent of the paper, with a different reward and state, so its results are different from the ones in the paper.
 
-This is the agent released with the paper. The [corrected agent](#running-the-corrected-leach-rlc-agent) is in [`tutorials/rl/trained_model`](tutorials/rl/trained_model), and you do not need to download it.
+What changes with respect to the paper:
 
-Now, you need to extract the models.zip file and replace in the [LEACH-RLC yaml](tutorials/experiments/leach-rlc.yml) file the following fields:
-
-```yaml
-# Path to the cluster head model
-cluster_head_model: /path/to/cluster_heads/ch_model.pt
-# Cluster head path to the data, useful for mean and std
-cluster_head_data: /path/to/cluster_heads/data/data.csv
-# Path to the cluster assignment model
-cluster_assignment_model: /path/to/cluster_assignment/cluster_assignment_model.pt
-# Cluster assignment path to the data, useful for mean and std
-cluster_assignment_data: /path/to/cluster_assignment/data/data.csv
-```
-
-
-To run five simulations of LEACH-RLC using the paper topology, you can run the below command within the tutorials folder:
-
-```bash
-python rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/rl-agent/rl_model.zip -l dqn_leach_add_log/ -r 5
-```
-
-### Running the corrected LEACH-RLC agent
-
-This repository also has a corrected version of the LEACH-RLC agent. It is not the agent of the paper, and its results are different from the ones in the paper. The scripts above keep the original setup.
-
-What changes:
-
-- **Reward.** In the paper, a round with new clusters gets 0.1 more than a round that keeps them (Eq. 8), so the agent learns to generate new clusters in almost every round. The corrected reward has no bonus. It charges the energy that the network spends in the round, control packets included, and a penalty that grows when the node with the lowest battery falls behind the average.
-- **State.** Nine values that summarise the network, instead of one value per node. They do not depend on the node IDs, so the agent can be used in networks that it has not seen.
+- **Reward.** In the paper, a round with new clusters gets 0.1 more than a round that keeps them (Eq. 8). In our tests, the agents trained with that reward generated new clusters in almost every round. The new reward has no bonus. It charges the energy that the network spends in the round, control packets included, and a penalty that grows when the node with the lowest battery falls behind the average.
+- **State.** Nine values that summarise the network. The state of the paper has, among others, the energy and the cluster of every node (Section V). The new values do not depend on the node IDs, so the agent can be used in networks that it has not seen.
 - **Discount factor.** 0.95 instead of 0.90.
 - **Evaluation.** The agent always takes the action with the highest value (`deterministic=True`).
 
-The trained agent is in [`tutorials/rl/trained_model`](tutorials/rl/trained_model). To evaluate it with the MILP, run this in the tutorials folder:
+To evaluate it with the MILP, run this in the tutorials folder:
 
 ```bash
 python rl/evaluate_rlc.py
@@ -164,13 +138,37 @@ The training uses a fast simulator with the same energy model, where a swap sear
 
 | New clusters | First dead node (round) | Half of the nodes dead (round) | Control packets (Mbit) |
 |---|---|---|---|
-| Corrected agent | 993 | 1010 | 13.0 |
+| Default agent | 993 | 1010 | 13.0 |
 | Every round | 931 | 947 | 37.2 |
 | Every 2 rounds | 959 | 995 | 19.5 |
 
 In the network of `leach-rlc.yml`, evaluated in PyNetSim with the MILP (HiGHS), the first node dies in round 1016, and half of the nodes are dead in round 1035.
 
 Not every training ends in a good agent, so the script trains five and keeps the best one in ten validation networks. All of this is for networks of 100 nodes, base station included, with the parameters of the paper. We do not claim that this agent is optimal.
+
+### Running an earlier LEACH-RLC agent (optional)
+
+An earlier agent can be found on [Zenodo](https://zenodo.org/records/13253417/files/models.zip?download=1&preview=1). It uses the original reward and state of the paper, and the original scripts. You do not need it to run LEACH-RLC.
+
+To use it, extract the models.zip file and replace in the [LEACH-RLC yaml](tutorials/experiments/leach-rlc.yml) file the following fields:
+
+```yaml
+# Path to the cluster head model
+cluster_head_model: /path/to/cluster_heads/ch_model.pt
+# Cluster head path to the data, useful for mean and std
+cluster_head_data: /path/to/cluster_heads/data/data.csv
+# Path to the cluster assignment model
+cluster_assignment_model: /path/to/cluster_assignment/cluster_assignment_model.pt
+# Cluster assignment path to the data, useful for mean and std
+cluster_assignment_data: /path/to/cluster_assignment/data/data.csv
+```
+
+
+To run five simulations with this agent using the paper topology, you can run the below command within the tutorials folder:
+
+```bash
+python rl/mult_sim_seed.py -c ./experiments/leach-rlc.yml -n leach-rlc -m /path/to/rl-agent/rl_model.zip -l dqn_leach_add_log/ -r 5
+```
 
 ### Running EE-LEACH
 
